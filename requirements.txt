@@ -1,0 +1,19 @@
+# film (src, breakdown): Python 3.13, NVIDIA card, torch with CUDA from https://pytorch.org
+numpy==2.3.5
+scipy==1.16.3
+torch==2.11.0
+warp-lang==1.20.1
+opencv-python-headless==4.11.0.86
+OpenEXR==3.5.5
+pillow==12.3.0
+
+# only for ship/*_sim.py (cloth)
+numba==0.62.1
+
+# only for measure/ and check/ (reading the clip, comparing)
+torchvision==0.26.0
+kornia==0.9.2
+matplotlib==3.10.6
+
+# only for sound/
+soundfile==0.14.0

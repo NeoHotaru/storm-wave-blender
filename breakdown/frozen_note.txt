@@ -1,0 +1,25 @@
+定格的一瞬：大浪在船头前面立起来（全片第 498 帧，16.6 秒）
+
+顶上的场景菜单里有两个场景：
+
+1_OUTSIDE   按空格播放，镜头从手机的位置飞出去，绕到浪的背后。
+            海面是流体模拟算出来的一整块水，随便转着看。
+            想看浪的里面：在大纲里隐藏 SEA，勾上 SEA_CUT_OPEN。
+            船尾是几块素模，片子里拍不到，只为了从外面看不缺一截。
+
+2_PHONE     片子这一帧真正渲染的东西。按 F12 出图。
+            出来的是合成之前的画面：还没有水雾、玻璃上的水、手机的模糊和颜色。
+            这张海面是按手机的视角铺的，近处密远处疏，换个角度看会有空洞，这是正常的。
+
+----------------------------------------------------------------
+
+One frozen moment: the great wave stands in front of the bow (frame 498, 16.6 s).
+
+1_OUTSIDE   Press space: the camera leaves the place of the phone and goes round to the back of the wave.
+            The sea is one closed surface from the fluid simulation. Look at it from anywhere.
+            To look inside the wave: hide SEA in the outliner, enable SEA_CUT_OPEN.
+            The aft part of the ship is plain blocks. The film never sees it.
+
+2_PHONE     What the film renders for this frame. Press F12.
+            It is the picture before compositing: no mist, no water on the glass, no phone.
+            This surface is laid out for the eye of the phone. From other places it has holes.

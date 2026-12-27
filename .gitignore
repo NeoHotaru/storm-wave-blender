@@ -1,0 +1,9 @@
+__pycache__/
+/heavy/
+/deliver/
+/out/
+/ref/orig.mp4
+*.log
+*.blend1
+/qa/*
+!/qa/.gitkeep
