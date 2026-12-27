@@ -65,27 +65,48 @@ def frames(a, b):
 def film(f):
     a = f // 40 * 40
     q = frames(a, a + 39)
-    [cap.pop(k) for k in list(cap) if k != (a, a + 39) and k[0] < a - 40]
+    [cap.pop(k) for k in list(cap) if isinstance(k, tuple) and k != (a, a + 39)]
     return q[f - a].astype(np.float32) / 255
 
 
 _g = {}
 
 
-def orb(o, n=1):
-    L = []
-    for i in range(n):
-        q = min(max(o + i - n // 2, O0), O1)
-        im = cv2.imread(f"{ORB}{q:04d}.png")
-        if im is None:
-            im = cv2.imread(f"{ORB}{q // 2 * 2 + 1:04d}.png")
-        L.append(im[12:1092, :, ::-1].astype(np.float32) / 255)
-    v = np.mean([x**2.2 for x in L], 0) ** (1 / 2.2) if n > 1 else L[0]
-    if "m" not in _g:  # the grade of the film, measured on the same view: mean and spread of the three channels
+def raw(q):
+    if q not in cap:
+        [cap.pop(k) for k in [k for k in cap if isinstance(k, int)][:-5]]
+        cap[q] = cv2.imread(f"{ORB}{min(max(q, O0), O1):04d}.png")[12:1092, :, ::-1]
+    return cap[q]
+
+
+XY = np.stack(np.meshgrid(np.arange(1920, dtype=np.float32), np.arange(1080, dtype=np.float32)), -1)
+
+
+def between(o, t):  # picture at o - t (0 <= t <= 1) out of its two neighbours
+    A_, B_ = raw(o), raw(o - 1)
+    if ("fl", o) not in _g:
+        [_g.pop(k) for k in [k for k in _g if isinstance(k, tuple)][:-3]]
+        d = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+        g1, g2 = [cv2.cvtColor(cv2.resize(x, (960, 540), interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2GRAY) for x in (A_, B_)]
+        _g[("fl", o)] = [cv2.resize(d.calc(u, v, None), (1920, 1080)) * 2 for u, v in ((g1, g2), (g2, g1))]
+    f, r = _g[("fl", o)]
+    W = lambda im, m: cv2.remap(
+        im, m[..., 0].astype(np.float32), m[..., 1].astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE
+    ).astype(np.float32)
+    return W(A_, XY - f * t) * (1 - t) + W(B_, XY - r * (1 - t)) * t
+
+
+def orb(o, n=1):  # n > 1: the quick way back, shutter open while the camera moves on by two pictures
+    v = (
+        raw(o).astype(np.float32) / 255
+        if n < 2 or o - 2 < O0
+        else (np.mean([(between(o - int(t), t - int(t)) / 255) ** 2.2 for t in np.arange(14) / 14 * 2.0], 0) ** (1 / 2.2)).astype(np.float32)
+    )
+    if "m" not in _g:  # the grade of the film, measured on the same view: one gain and one shift for all three channels
         a = film(FZ)[::4, ::4].reshape(-1, 3)
-        b = (cv2.imread(f"{ORB}{O0:04d}.png")[12:1092:4, ::4, ::-1].astype(np.float32) / 255).reshape(-1, 3)
-        g = np.minimum(a.std(0) / b.std(0), 1.35)
-        _g["m"] = (g, a.mean(0) - b.mean(0) * g)
+        b = (raw(O0)[::4, ::4].astype(np.float32) / 255).reshape(-1, 3)
+        g = min(float((a.std(0) / b.std(0)).mean()), 1.32)
+        _g["m"] = (g, float((a.mean(0) - b.mean(0) * g).mean()))
         print("grade", _g["m"])
     g, c = _g["m"]
     return np.clip(v * g + c, 0, 1)

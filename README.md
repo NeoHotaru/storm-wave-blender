@@ -25,9 +25,13 @@
 | `1_OUTSIDE` | 模拟出来的整块海面和船，随便转着看。隐藏 `SEA`、勾上 `SEA_CUT_OPEN`，可以把海切开看浪的里面 |
 | `2_PHONE` | 片子这一帧真正渲染的东西，按 F12 出图。出来的是合成之前的画面，还没有水雾、玻璃和手机画质 |
 
-| 手机视角，合成之前 | 从浪的背后看 | 把海切开 |
-|---|---|---|
-| ![](docs/phone.jpg) | ![](docs/behind.jpg) | ![](docs/cut.jpg) |
+<table>
+  <tr>
+    <td width="33%"><img src="docs/phone.jpg" alt="手机视角" /><br /><sub>手机视角，合成之前</sub></td>
+    <td width="33%"><img src="docs/behind.jpg" alt="从浪的背后看" /><br /><sub>从浪的背后看</sub></td>
+    <td width="33%"><img src="docs/cut.jpg" alt="把海切开" /><br /><sub>把海切开，看浪的剖面和船底</sub></td>
+  </tr>
+</table>
 
 ## 怎么做的
 
