@@ -394,7 +394,7 @@ def layers(z, f, eye, A, W, Hh, Z, hd=1.0, sm=1.0, **k):
         n3 = noises()["3"](sp[0] - torch.tensor([H["wind"] * 0.6 * f / FPS, 0.0, 0.0], device=D), 6.0)[:, 0]
         P.append((sp[0], sp[2] * sm * keep * torch.exp(0.75 * n3 - 0.25) * it((520, 1.0), (540, 0.8), (560, 0.55)), sp[3], 0 * sp[2]))
     ar = (float(np.interp(f, [518, 524, 541, 549, 556], [0.30, 0.30, 0.20, 0.08, 0.02])), [520, 527, 541, 556, 570], [0.30, 0.46, 0.44, 0.36, 0.25])
-    if not (ARCHED and 519 < f < 563):
+    if not (ARCHED and 519 < f < 564):
         return march(P, f, eye, A, W, Hh, Z, *ar)
     if OVER:
         import over, comp

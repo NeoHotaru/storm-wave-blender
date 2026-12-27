@@ -1,4 +1,4 @@
-"""Window under water, frames 572-744: the water and foam that lie on the glass.
+"""Window under water, frames 564-744: the water and foam that lie on the glass.
 Measured from the clip (frothfit.py): light of 14 x 8 fields a frame, strength of the texture in three size bands, place of the black wiper arm (read off by eye, ARM), places of the mirrored lamps.
 Computed here: everything finer than a field - puffs of foam pressed on the glass, creases, long streaks, cracks, drops, the ragged rim of water in front of the arm.
 """
@@ -8,7 +8,7 @@ import os as _o, sys as _s
 _r = _o.path.dirname(_o.path.dirname(_o.path.abspath(__file__)))
 _s.path[:0] = [_o.path.join(_r, _d) for _d in ("src", "measure", "check")]
 from paths import PROJ, HEAVY, PYTHON, BLENDER
-import os, numpy as np, torch, torch.nn.functional as TF, cv2, sys
+import numpy as np, torch, torch.nn.functional as TF, cv2, sys
 
 D = "cuda"
 R = PROJ
@@ -191,6 +191,31 @@ STR = (
         )
     )
 )  # measured share of brightness on the screen -> light (2.2); the fine band of the dark frames is mostly blocks of the codec and is left out
+# 564-571, one entry a frame, traced by eye, points of 626 x 360.  SM: (left border of the grey smear (x, y) ..., its top, its foot, grey at the foot, softness of the left border)   FO: border of the foam that comes in over the deck from the left
+SM = {
+    564: ([(379, 200), (379, 236), (380, 264)], 233, (258, 270), 66, 4.5),
+    565: ([(388, 180), (386, 215), (386, 262)], 208, (256, 266), 70, 6.0),
+    566: ([(372, 150), (384, 190), (392, 240), (386, 262)], 180, (258, 266), 66, 8.0),
+    567: ([(352, 130), (372, 170), (378, 211), (396, 250), (396, 264)], 152, (256, 262), 80, 11.0),
+    568: ([(318, 110), (346, 155), (376, 183), (404, 220), (404, 262)], 116, (258, 268), 80, 14.0),
+    569: ([(296, 60), (322, 135), (372, 180), (396, 215), (408, 262)], 66, (262, 264), 82, 20.0),
+    570: ([(330, -60), (376, 80), (424, 160), (412, 225), (350, 280), (290, 340), (280, 380)], 0, (270, 270), 80, 32.0),
+    571: ([(330, -60), (420, 60), (452, 160), (404, 250), (366, 298), (320, 345), (300, 380)], -60, (284, 268), 78, 42.0),
+}
+FO = {
+    564: None,
+    565: None,
+    566: ([(310, 380), (318, 330), (335, 305), (384, 268), (386, 200)], 1.6, 1.5),
+    567: ([(320, 380), (325, 332), (337, 316), (362, 307), (376, 284), (397, 256), (399, 200)], 3.0, 4.0),
+    568: ([(322, 380), (330, 338), (358, 330), (379, 303), (390, 282), (423, 262), (425, 200)], 4.5, 6.0),
+    569: ([(330, 380), (348, 352), (367, 326), (386, 303), (418, 289), (452, 282), (458, 260), (460, 200)], 6.0, 7.0),
+    570: ([(372, 380), (384, 330), (436, 317), (471, 304), (478, 268), (480, 200)], 11.0, 8.0),
+    571: ([(376, 380), (386, 330), (456, 304), (494, 274), (500, 200)], 18.0, 8.0),
+}
+GUN = np.array(
+    [(528, 172), (566, 188), (600, 184), (640, 178), (640, 345), (604, 334), (566, 322), (546, 306), (540, 278), (556, 262), (562, 232), (560, 212)],
+    float,
+)  # where my gun stands in 564
 
 
 class Froth:
@@ -444,59 +469,126 @@ class Froth:
             e = e + d / d.std().clamp(min=1e-6) * sc[j] * STR(f, j, s.up(s.bd[i][j])[0].clamp(min=0, max=0.007 if f < 572 else 1.0))
         return e.clamp(-1.6, 1.2)
 
+    def coarse(s, v):
+        return TF.adaptive_avg_pool2d(v[None], (8, 14))[0]  # picture -> fields
+
     def close(
         s, f, im, sh
-    ):  # 564-571 the water closes over the window: light as measured in fields of 4 points (closef.py); what is finer comes from the render, only where the deck is still seen
+    ):  # 564-571 the water closes over the window. im: my render of these frames, sh: mask of deck and gun in it. The water in front of them is computed: outlines traced (SM, FO), broad light of the same fields as in every other frame
+        if sh is None:
+            return s.picture(f)
         G = s.G
         k = G.k
         X, Y = G.x6, G.y6
-        cf_ = os.path.exists(R + "ref/closef.npz")
-        if cf_ and not hasattr(s, "cf"):
-            z = np.load(R + "ref/closef.npz")
-            v = z["v"].astype(np.float32)[..., ::-1] / 255.0
-            v = np.where(v > 0.92, 0.92 + 0.08 * np.arctanh(np.minimum((np.maximum(v, 0.92) - 0.92) / 0.08, 0.985)), v)
-            s.cf = int(z["f"][0]), lin(v)
-        L = s.up(s.cf[1][f - s.cf[0]] if cf_ else s.L[f - s.f0]).clamp(min=1e-4)
-        q = W_(f, (569, 0.0), (572, 1.0))
-        L = L * (1 - q) + s.up(s.L[f - s.f0]).clamp(min=1e-4) * q
-        o = L * torch.exp(s.tone(f, f - s.f0, (1.0, 0.5, 0.12)))[None]
-        if sh is None:
-            return o.clamp(0, 1.4)
-        r = 2 * int(3.0 * k) + 1
-        mx = TF.max_pool2d(TF.max_pool2d(o[None], (1, r), 1, (0, r // 2)), (r, 1), 1, (r // 2, 0))[0]
-        mn = -TF.max_pool2d(TF.max_pool2d(-o[None], (1, r), 1, (0, r // 2)), (r, 1), 1, (r // 2, 0))[0]
-        mx, mn = [blurk(v[None], 1.0 * k)[0] for v in (mx, mn)]
-        g_ = lambda v: v.mean(0, keepdim=True).clamp(min=1e-4) ** 0.45
-        t = ((g_(o) - g_(mn)) / (g_(mx) - g_(mn)).clamp(min=1e-3)).clamp(0, 1)
-        on = ss((((g_(mx) - g_(mn)) - 0.10) / 0.16).clamp(0, 1)) * W_(f, (564, 1.0), (565, 0.95), (566, 0.8), (568, 0.55), (570, 0.3), (572, 0.0))
-        o = (
-            o
-            + ((g_(mn) + (g_(mx) - g_(mn)) * ss(((t - 0.5) / 0.55 + 0.5).clamp(0, 1))) ** (1 / 0.45) / o.mean(0, keepdim=True).clamp(min=1e-4) - 1)
-            * o
-            * on
-        )  # real edges are steeper than the fields
-        m = sh.clamp(0, 1)
-        gu = getattr(sys.modules.get("comp"), "_g", {}).get("gunm")
-        gu = gu if gu is not None and gu.shape == m.shape else 0 * m
-        nr = lambda a, r: blurk((a * m[None])[None], r * k)[0] / blurk(m[None, None], r * k)[0].clamp(min=0.02)
-        im = im.clamp(min=1e-4)
-        lb, rb = blurk(L[None], 5.0 * k)[0].mean(0), nr(im, 5.0).mean(0)
-        see = 1 - ss(((torch.log(lb / rb.clamp(min=1e-4)) - 0.35) / 0.5).clamp(0, 1))  # as dark as my deck: seen; much lighter: water in front of it
-        in_ = ss(((blurk(m[None, None], 3.0 * k)[0, 0] - 0.80) / 0.18).clamp(0, 1))
-        Di = torch.where(in_[None] > 0, im / nr(im, 1.9).clamp(min=1e-4), torch.ones_like(im))
-        rt = ss(((X - 452.0) / 20.0).clamp(0, 1))
-        yv = (
-            W_(f, (564, 268.0), (565, 284.0), (566, 296.0), (567, 318.0), (568, 330.0), (570, 338.0)) * (1 - rt)
-            + W_(f, (564, 246.0), (566, 266.0), (568, 272.0), (570, 280.0)) * rt
+        i = f - s.f0
+        Lm = s.L[i]
+        t = f - 564.0
+        n1 = G.tex("blob", X / 640 - 0.011 * t, Y / 640 - 0.013 * t)
+        n2 = G.tex("blob", X / 640 + 0.43 - 0.012 * t, Y / 640 + 0.71 - 0.012 * t)
+        n3 = G.tex("blob", X / 270 + 0.2 - 0.02 * t, Y / 270 - 0.025 * t)
+        n4 = G.tex("blob", X / 270 + 0.6 - 0.02 * t, Y / 270 + 0.3 - 0.025 * t)
+
+        def left(P, b, a):
+            P = np.array(P, float)
+            o = np.argsort(P[:, 1])
+            y = Y + a * (n2 + 0.14 * n4)
+            x = X + a * (n1 + 0.14 * n3)
+            q = np.linspace(-120, 480, 1201)
+            e = tt(np.interp(q, P[o, 1], P[o, 0]))
+            j = ((y + 120) * 2).clamp(0, 1199.0)
+            j0 = j.long()
+            return torch.sigmoid((x - (e[j0] * (1 - j + j0) + e[(j0 + 1).clamp(max=1200)] * (j - j0))) / b * 1.7)
+
+        g = lambda v: v.clamp(min=0) ** (1 / 2.2)
+        ug = lambda v: v.clamp(min=0) ** 2.2
+        P, y0, yb, foot, b = SM[f]
+        q = left(P, b, W_(f, (564, 1.5), (567, 5.0), (569, 6.0), (571, 7.0)))
+        ybx = yb[0] + (yb[1] - yb[0]) * ((X - 385) / 240).clamp(0, 1)
+        u = ((Y + W_(f, (564, 0.8), (567, 3.0), (571, 7.0)) * n1 - y0) / (ybx - y0)).clamp(0, 1)
+        pts = lambda P_: [np.round((np.asarray(P_, float) * k + (k - 1) / 2) * 16).astype(np.int32)]
+        m = np.zeros((G.H, G.W), np.uint8)
+        cv2.fillPoly(m, pts(GUN + [3.0 * t, 0.4 * t]), 255, cv2.LINE_AA, 4)
+        gu = blurk(tt(m / 255.0)[None, None], 1.2 * k)[0, 0]
+        # 1 white water on the glass: broad light of the fields the deck does not reach
+        dark = torch.maximum(q * (u > 0.02), sh)
+        c = s.coarse(dark[None])[0]
+        w = (1 - c / 0.22).clamp(min=0) + 1e-3
+        L0 = tt(Lm).permute(2, 0, 1)
+        a, z = L0 * w, w[None]
+        for _ in range(3):
+            a, z = a + 0.6 * TF.avg_pool2d(TF.pad(a[None], (1, 1, 1, 1), mode="replicate"), 3, 1)[0] * (w < 0.3), z + 0.6 * TF.avg_pool2d(
+                TF.pad(z[None], (1, 1, 1, 1), mode="replicate"), 3, 1
+            )[0] * (w < 0.3)
+        Wh = s.up((a / z).permute(1, 2, 0).cpu().numpy()).clamp(min=1e-3)
+        ke, km = getattr(G, "last", (None, None))
+        if km is not None:  # its lumps go on from the last picture of the flying water
+            r = W_(f, (563, 1.0), (567, 0.55), (571, 0.0))
+            v = blurk(ke[None], (1.2 + 1.3 * t) * k)[0]
+            d = (v.clamp(min=1e-3) / blurk(ke[None], 30.0 * k)[0].clamp(min=1e-3)).log().mean(0, keepdim=True)
+            r_ = int(9 * k)
+            mk = blurk(TF.max_pool2d(TF.max_pool2d(km[None, None], (1, 2 * r_ + 1), 1, (0, r_)), (2 * r_ + 1, 1), 1, (r_, 0)), 9 * k)[0]
+            d = G.look(d * (1 - mk * 1.1).clamp(0, 1), -7.0 * (t + 1) * k, -3.0 * (t + 1) * k)
+            Wh = Wh * torch.exp(d.clamp(-0.5, 0.35) * r)
+        # 2 the film of water rises over the upper edge of the deck: grey smear, drawn out upwards
+        st = 1 + W_(f, (564, 0.03), (567, 0.07), (571, 0.04)) * G.tex("blob", X / 760 + 0.1, Y / 5200 + 0.4 + 0.02 * t)
+        e = u ** W_(f, (564, 1.5), (566, 1.25), (569, 1.05), (571, 1.1)) * st
+        e = e.clamp(0, 1)
+        e = e * e * (3 - 2 * e) * 0.35 + e * 0.65
+        e = blurk(e[None, None], W_(f, (564, 1.2), (566, 3.0), (569, 7.0), (571, 11.0)) * k)[0, 0]
+        ft = tt(np.array([0.86, 1.02, 1.05]))[:, None, None] * (foot / 255.0) ** (2.2 / 2.2)
+        sm = g(Wh) * (1 - e) + ft * e
+        o = g(Wh) * (1 - q) + sm * q
+        # 3 deck and gun out of my own render; what is light on them loses against the dark water
+        base = tt(np.array([0.0255, 0.0375, 0.0395]))[:, None, None]
+        c_ = W_(f, (564, 1.0), (565, 0.95), (566, 0.76), (567, 0.52), (568, 0.40), (569, 0.30), (570, 0.18), (571, 0.08))
+        dk = (
+            base
+            * (torch.maximum(im, base * W_(f, (564, 0.06), (566, 0.5))) / base)
+            ** (c_ * (1 - gu * W_(f, (564, 0.0), (565, 0.15), (566, 0.45), (568, 0.5))))[None]
         )
-        w = (
-            in_
-            * see
-            * ss(((Y - yv) / 16.0 + 0.5).clamp(0, 1))
-            * (1 - gu * (1 - W_(f, (564, 0.6), (565, 0.25), (566, 0.0))))
-            * W_(f, (564, 1.0), (566, 0.9), (567, 0.78), (568, 0.6), (569, 0.45), (570, 0.3), (571, 0.15), (572, 0.0))
+        dk = dk * W_(f, (564, 1.0), (566, 0.92), (568, 0.82), (571, 0.85))
+        fl = (1 - ss(((Y - ybx - 5.0) / 13.0).clamp(0, 1))) * W_(f, (564, 0.25), (565, 0.7), (566, 1.0)) * (1 - gu * W_(f, (565, 1.0), (566, 0.0)))
+        dk = dk * (1 - fl) + base * 0.85 * fl
+        et = torch.sigmoid(
+            (
+                Y
+                - W_(f, (564, 9.0), (566, 9.0), (567, 8.0), (569, 6.0), (571, 6.0))
+                + W_(f, (564, 0.8), (567, 2.5), (569, 5.0), (571, 9.0)) * (n2 + 0.3 * n3)
+                - ybx
+            )
+            / W_(f, (564, 5.0), (565, 5.5), (567, 6.0), (569, 4.5), (570, 6.0), (571, 14.0))
+            * 1.7
         )
-        return (o * Di.clamp(0.35, 2.5) ** w[None]).clamp(0, 1.4)
+        fo = left(*FO[f]) if FO[f] else torch.ones_like(X)
+        rv = int(15 * k)
+        se = sh if f < 566 else TF.max_pool2d(sh[None, None], (2 * rv + 1, 1), 1, (rv, 0))[0, 0]
+        d = et * fo * se  # the water, not the outline of the deck, draws the upper edge
+        gs = gu * sh * W_(f, (563, 1.0), (564, 0.70), (565, 0.52), (566, 0.0)) * (ss(((X - 576.0) / 26.0).clamp(0, 1)) if f > 564 else 1.0)
+        d = torch.maximum(d * (1 - gu * W_(f, (564, 0.0), (566, 0.35), (568, 0.2))), gs)
+        o = o * (1 - d) + g(dk) * d
+        if f > 566:
+            near = blurk((fo * et)[None, None], 13.0 * k)[0, 0] * (1 - fo) * (Y > 200)
+            o = o * (1 - near * W_(f, (566, 0.0), (568, 0.30), (571, 0.34)))[None]
+        o = ug(o)
+        lit = 0
+        for x0, y0_, y1, w0, a0 in (
+            (402, 266, 296, 0.75, 1.0),
+            (413, 262, 283, 0.6, 0.7),
+            (369, 306, 372, 0.8, 0.9),
+            (437, 271, 290, 0.5, 0.5),
+            (520, 268, 279, 0.7, 0.5),
+        ):
+            xs = x0 + 0.5 * t + 0.012 * (Y - y0_) + 0.25 * n3
+            ya = y0_ + 1.5 * t
+            lit = lit + a0 * torch.exp(-(((X - xs) / w0) ** 2)) * ((Y - ya) / 5.0).clamp(0, 1) * ((y1 + 2.0 * t - Y) / 7.0).clamp(0, 1)
+        o = o + tt([0.028, 0.036, 0.038])[:, None, None] * lit * d * W_(f, (564, 0.6), (566, 1.0), (569, 0.8), (571, 0.2))
+        # 4 broad light as in every other picture: fields of 45 points
+        r = (L0 / s.coarse(o).clamp(min=1e-3)).clamp(0.6, 1.6)
+        o = o * s.up((r**0.85).permute(1, 2, 0).cpu().numpy()).clamp(0.5, 1.8)
+        q_ = W_(f, (569, 0.0), (572, 1.0))
+        o = o * (1 - q_) + s.up(Lm).clamp(min=1e-4) * q_
+        tn = s.tone(f, i, (1.0, 0.5, 0.12))
+        return (o * torch.exp(tn * (1 - 0.8 * d))[None]).clamp(0, 1.4)
 
     def late(s, f):  # 726-744 the window opens: the light of the last covered frame, carried on
         v = s.L[725 - s.f0]

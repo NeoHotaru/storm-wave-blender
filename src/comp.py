@@ -98,8 +98,8 @@ import wsplat
 
 def white(sim, f, W, H, Z, **k):
     fn = f"{sim}/w_{f:04d}.npz"
-    if not os.path.exists(fn) or NOWHITE or 563 <= f < 572:
-        return []  # from 563 the water lies on the window itself: glass.closing()
+    if not os.path.exists(fn) or NOWHITE or 564 <= f < 572:
+        return []  # from 564 the water lies on the window itself: froth.close()
     z = np.load(fn)
     eye, A, S, M = seacam.cam(f)
     e1, e0 = seacam.cam(f + 0.5)[0], seacam.cam(f - 0.5)[0]

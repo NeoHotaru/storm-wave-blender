@@ -1235,6 +1235,8 @@ class Glass:
             if 559 < f < 572:
                 sh_ = getattr(sys.modules.get("comp"), "_g", {}).get("shpm")
                 sh_ = sh_[1] if sh_ is not None and sh_[0] == f and sh_[1].shape == im.shape[1:] else None
+                if f == 563:
+                    s.last = im, sh_  # the last picture of the flying water: its lumps go on in the water on the window
                 if f > 563:
                     out = fr_().close(f, im, sh_)  # up to 563 the water still flies (impact.py), from 564 it lies on the window
                 s.e_ = tt([1.0])[0] * float(np.interp(f, [559, 566], [0, 1])) + 0 * s.x6
