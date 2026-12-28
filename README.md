@@ -47,9 +47,9 @@ blender -b --factory-startup -P mini_sea.py -- out=sea.png
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/sea_default.jpg" alt="默认参数的海面" /><br /><sub>默认，什么都不加</sub></td>
-    <td width="33%"><img src="docs/sea_storm.jpg" alt="风暴" /><br /><sub>风暴：<code>seed=12 waves=9 wind=1.3 foam=1.3 roll=-7 haze=330</code></sub></td>
-    <td width="33%"><img src="docs/sea_calm.jpg" alt="平静一些的海面" /><br /><sub>平静一些：<code>seed=3 waves=2.2 length=60 wind=0.8 foam=0.35 roll=2 haze=1600</code></sub></td>
+    <td width="33%" valign="top"><img src="docs/sea_default.jpg" alt="默认参数的海面" /><br /><sub>默认，什么都不加</sub></td>
+    <td width="33%" valign="top"><img src="docs/sea_storm.jpg" alt="风暴" /><br /><sub>风暴：<code>seed=12 waves=9 wind=1.3 foam=1.3 roll=-7 haze=330</code></sub></td>
+    <td width="33%" valign="top"><img src="docs/sea_calm.jpg" alt="平静一些的海面" /><br /><sub>平静一些：<code>seed=3 waves=2.2 length=60 wind=0.8 foam=0.35 roll=2 haze=1600</code></sub></td>
   </tr>
 </table>
 
