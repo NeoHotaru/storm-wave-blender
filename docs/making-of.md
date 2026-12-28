@@ -380,6 +380,8 @@ blender -b --factory-startup -P mini_sea.py -- out=sea.png
 
 ![同一个脚本的三种海况](img/mini_sea.jpg)
 
+风暴那张，命令后面加的是 `seed=12 waves=9 wind=1.3 foam=1.3 roll=-7 haze=330`；平静那张加的是 `seed=3 waves=2.2 length=60 wind=0.8 foam=0.35 roll=2 haze=1600`。
+
 | 参数 | 管什么 | 默认 |
 |---|---|---|
 | `waves` | 波高，米。3 是大浪，6 是风暴，9 是狂涛 | 7 |

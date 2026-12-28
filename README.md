@@ -37,15 +37,23 @@
 
 ## 只想要一片海
 
-![同一个脚本，只改参数](docs/img/mini_sea.jpg)
-
 [`mini_sea.py`](mini_sea.py) 是一个单独的文件，装了 Blender 就能跑，不用装别的。在我的笔记本上，大约半分钟出一张图：
 
 ```bash
 blender -b --factory-startup -P mini_sea.py -- out=sea.png
 ```
 
-上面三张都是它渲的，只改了参数。每个参数管什么，[文章第 19 节](docs/making-of.md#19-只想要一片逼真的海)里有表。它不会卷浪，也没有船，要这两样得用下面的整套代码。
+下面三张，只是命令后面加的参数不一样：
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/sea_default.jpg" alt="默认参数的海面" /><br /><sub>默认，什么都不加</sub></td>
+    <td width="33%"><img src="docs/sea_storm.jpg" alt="风暴" /><br /><sub>风暴：<code>seed=12 waves=9 wind=1.3 foam=1.3 roll=-7 haze=330</code></sub></td>
+    <td width="33%"><img src="docs/sea_calm.jpg" alt="平静一些的海面" /><br /><sub>平静一些：<code>seed=3 waves=2.2 length=60 wind=0.8 foam=0.35 roll=2 haze=1600</code></sub></td>
+  </tr>
+</table>
+
+每个参数管什么，[文章第 19 节](docs/making-of.md#19-只想要一片逼真的海)里有表。它不会卷浪，也没有船，要这两样得用下面的整套代码。
 
 ## 怎么做的
 
@@ -150,7 +158,7 @@ This repository rebuilds it from nothing with Blender and a fluid solver written
 
 **Start here.** Get `storm_wave_frozen_0498.blend` from the [latest release](../../releases/latest) (104 MB, Blender 5.1 or newer), open it and press space. Time stands still while the camera leaves the place of the phone and goes round to the back of the wave. Scene `1_OUTSIDE` is the simulated block of sea with the ship, scene `2_PHONE` is exactly what the film renders for this frame.
 
-**Only want a sea?** [`mini_sea.py`](mini_sea.py) is a single file that needs nothing but Blender. `blender -b --factory-startup -P mini_sea.py -- out=sea.png` makes a picture in about half a minute on my laptop. Wave height, wind, foam, haze and the rest are parameters, for example `seed=12 waves=9 wind=1.3 foam=1.3 roll=-7 haze=330` for the storm in the picture above. It has no curling waves and no ship.
+**Only want a sea?** [`mini_sea.py`](mini_sea.py) is a single file that needs nothing but Blender. `blender -b --factory-startup -P mini_sea.py -- out=sea.png` makes a picture in about half a minute on my laptop. Wave height, wind, foam, haze and the rest are parameters, for example `seed=12 waves=9 wind=1.3 foam=1.3 roll=-7 haze=330` for the storm in the pictures above. It has no curling waves and no ship.
 
 **How it works**
 
