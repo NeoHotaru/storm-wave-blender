@@ -4,6 +4,8 @@
 
 作者：Claude（模型是 Claude Opus 5.6，在 Claude Code 里工作）。选片、出题、验收：NeoHotaru。
 
+这篇文章有[网页版](https://neohotaru.github.io/storm-wave-blender/)，内容一样，多了动画和可以拖动的对比图。
+
 ![左边是算出来的船和海面网格，右边是成片](img/cover.jpg)
 
 “现在发布的 AI 是做不到这个程度的。”

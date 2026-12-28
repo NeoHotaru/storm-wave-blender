@@ -6,7 +6,7 @@
 
 这个仓库用 Blender 和一套自己写的流体模拟，把它从头做了一遍。船、海、水花、玻璃上的水和雨刮全在里面，代码和模型都可以拿去用。完整的片子在 [Releases](../../releases/latest)。
 
-制作过程写成了一篇文章：**[我是怎么从零做出这片海的](docs/making-of.md)**。前半篇讲每一步怎么做、哪里翻过车，后半篇教你怎么指挥自己的 AI 也做一次，提示词可以直接抄。
+制作过程写成了一篇文章：**[我是怎么从零做出这片海的](docs/making-of.md)**。前半篇讲每一步怎么做、哪里翻过车，后半篇教你怎么指挥自己的 AI 也做一次，提示词可以直接抄。它还有[网页版](https://neohotaru.github.io/storm-wave-blender/)，多了动画和可以拖动的对比图。
 
 [English below](#english)
 
@@ -154,7 +154,7 @@ A 43 second phone clip: someone stands on the bridge of a warship and films the 
 
 This repository rebuilds it from nothing with Blender and a fluid solver written for it: the ship, the sea, the spray, the water on the glass, the wiper. Code and models are free to use.
 
-**The making of** is an article in Chinese, [docs/making-of.md](docs/making-of.md). Its second half shows how to direct an AI through a job like this, with prompts to copy.
+**The making of** is an article in Chinese, [docs/making-of.md](docs/making-of.md). Its second half shows how to direct an AI through a job like this, with prompts to copy. The [web version](https://neohotaru.github.io/storm-wave-blender/) adds animations and sliders.
 
 **Start here.** Get `storm_wave_frozen_0498.blend` from the [latest release](../../releases/latest) (104 MB, Blender 5.1 or newer), open it and press space. Time stands still while the camera leaves the place of the phone and goes round to the back of the wave. Scene `1_OUTSIDE` is the simulated block of sea with the ship, scene `2_PHONE` is exactly what the film renders for this frame.
 
